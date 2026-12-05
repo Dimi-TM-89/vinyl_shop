@@ -1,3 +1,5 @@
-<x-layouts::auth.simple :title="$title ?? null">
-    {{ $slot }}
-</x-layouts::auth.simple>
+<x-layouts::vinylshop :title="$title ?? null">
+    <div class="max-w-lg">
+        {{ $slot }}
+    </div>
+</x-layouts::vinylshop>
