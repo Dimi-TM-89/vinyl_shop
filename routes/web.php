@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');    // Change 'welcome' with 'home'
 Route::view('contact', 'contact')->name('contact');
+Route::view('playground', 'playground')->name('playground');
 // New version with prefix() and group()
 Route::prefix('admin')->group(function () {
     Route::view('records', 'admin.records.index', [     // Change the uri `'admin/records'` to `'records'`
