@@ -14,6 +14,7 @@ Route::prefix('admin')->group(function () {
             'The Beatles - Abbey Road',
         ],
     ])->name('admin.records');
+    Route::livewire('download-covers', 'pages::admin.download-covers')->name('admin.download-covers');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
