@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\Genre;
 use App\Models\Record;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -11,6 +14,21 @@ new class extends Component
 
     public int $perPage = 6;
     public ?Record $selectedRecord = null;
+
+    #[Url(as: 'q', except: '')]
+    public string $filter = '';
+    #[Url(except: '%')]
+    public string $genre = '%';
+    public int $price;
+    public int $priceMin;
+    public int $priceMax;
+
+    public function mount(): void
+    {
+        $this->priceMin = (int) ceil(Record::min('price') ?? 0);
+        $this->priceMax = (int) ceil(Record::max('price') ?? 100);
+        $this->price = $this->priceMax;
+    }
 
     public function addToBasket(Record $record): void
     {
@@ -49,6 +67,27 @@ new class extends Component
     {
         return Record::query()
             ->orderBy('artist')->orderBy('title')
+            ->searchTitleOrArtist($this->filter)    // Search titles and artists using the scope in the Record model.
+            ->when($this->genre !== '%')            // Apply the next method ONLY when a specific genre is selected.
+            ->where('genre_id', $this->genre)   // Filter records by the selected genre.
+            ->where('price', '<=', $this->price)    // Keep records priced at or below the selected maximum.
             ->paginate($this->perPage);
+    }
+
+    #[Computed]
+    public function genres(): Collection
+    {
+        return Genre::query()
+            ->has('records')
+            ->withCount('records')
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['perPage', 'filter', 'genre', 'price'])) {
+            $this->resetPage();
+        }
     }
 };

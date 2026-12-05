@@ -58,6 +58,20 @@ class Record extends Model
         $query->where('price', '<=', $price);
     }
 
+    #[Scope]
+    public function searchTitleOrArtist(Builder $query, string $search = ''): Builder
+    {
+        if (empty($search)) {
+            return $query;
+        }
+
+        $searchTerm = "%{$search}%";
+
+        return $query
+            ->where('title', 'like', $searchTerm)
+            ->orWhere('artist', 'like', $searchTerm);
+    }
+
     protected function casts(): array
     {
         return [

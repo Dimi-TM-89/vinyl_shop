@@ -9,6 +9,7 @@
 {{-- visible for all --}}
 <flux:sidebar.nav variant="outline">
     <flux:sidebar.item icon="disc-3" href="{{ route('shop') }}">Shop</flux:sidebar.item>
+    <flux:sidebar.item icon="musical-note" href="{{ route('itunes') }}">iTunes</flux:sidebar.item>
     <flux:sidebar.item icon="envelope" href="{{ route('contact') }}">Contact</flux:sidebar.item>
     <flux:sidebar.item icon="shopping-cart" href="#">Basket</flux:sidebar.item>
 </flux:sidebar.nav>

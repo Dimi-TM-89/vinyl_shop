@@ -3,15 +3,50 @@
     <x-slot:description>Welcome to our shop</x-slot:description>
 
     {{-- Filter section will go here --}}
-    <div class="grid grid-cols-10 gap-4">
+    <div class="grid grid-cols-10 gap-4 mb-4">
         {{-- Filter inputs will be added later --}}
+        <div class="col-span-10 md:col-span-5 lg:col-span-3">
+            <flux:input
+                wire:model.live.debounce.500ms="filter"
+                icon="magnifying-glass" placeholder="Search artist or title" label="Filter" clearable/>
+        </div>
+        <div class="col-span-5 md:col-span-3 lg:col-span-2">
+            <flux:select
+                wire:model.live="genre"
+                label="Genre">
+                <flux:select.option value="%">All genres</flux:select.option>
+                @foreach($this->genres as $g)
+                    <flux:select.option value="{{ $g->id }}">
+                        {{ $g->name }} ({{ $g->records_count }})
+                    </flux:select.option>
+                @endforeach
+            </flux:select>
+        </div>
+        <div class="col-span-5 md:col-span-2 lg:col-span-2">
+            <flux:select
+                wire:model.live="perPage"
+                label="Records per page">
+                @foreach ([3,6,9,12,15,18,24] as $value)
+                    <flux:select.option value="{{ $value }}">{{ $value }}</flux:select.option>
+                @endforeach
+            </flux:select>
+        </div>
+        <div class="col-span-10 lg:col-span-3">
+            <x-itf.range-slider
+                wire:model="price"
+                min="{{ $priceMin }}" max="{{ $priceMax }}"
+                name="max_price" label="Price ≤" prefix="€"/>
+        </div>
     </div>
+
     <flux:separator variant="subtle" class="my-4"/>
 
     {{-- Master section: cards with pagination links --}}
     <div class="@container">
         <div class="my-4">{{ $this->records->links() }}</div>
-        <div class="grid grid-cols-1 @4xl:grid-cols-2 @7xl:grid-cols-3 gap-8 mt-8">
+        <div
+            wire:transition
+            class="grid grid-cols-1 @4xl:grid-cols-2 @7xl:grid-cols-3 gap-8 mt-8">
             @foreach($this->records as $record)
                 <div
                     wire:key="{{ $record->id }}"
@@ -81,7 +116,20 @@
         @endif
     </flux:modal>
 
+
     {{-- No records found message will go here --}}
+    @if($this->records->isEmpty())
+        <x-itf.alert variant="error" dismissible>
+            Can't find any artist or album
+            @if($filter !== '')
+                with <b>'{{ $filter }}'</b>
+            @endif
+            @if($genre !== '%')
+                in the genre <b>{{ $this->genres->firstWhere('id', $genre)?->name }}</b>
+            @endif
+            with a price of <b>{{ Number::currency($price, in: 'EUR', locale: 'nl') }}</b> or less
+        </x-itf.alert>
+    @endif
 
     <x-itf.livewire-log />
 </div>
